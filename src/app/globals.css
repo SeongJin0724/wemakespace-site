@@ -64,6 +64,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .h2 { font-family: var(--serif); font-size: 44px; font-weight: 500; line-height: 1.3; letter-spacing: -.01em; }
 .h3-serif { font-family: var(--serif); font-size: 28px; font-weight: 500; }
 
+/* ---------- 클릭-드래그 스크롤 (마우스는 클릭-드래그, 터치는 기존 스와이프 유지) ---------- */
+.drag-scroll { cursor: grab; user-select: none; -webkit-user-select: none; }
+.drag-scroll:active { cursor: grabbing; }
+.drag-scroll img, .drag-scroll a { -webkit-user-drag: none; }
+
 /* ---------- photo placeholder ---------- */
 .photo { width: 100%; object-fit: cover; background: var(--slot); }
 .photo--empty { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; text-align: center; }
@@ -71,11 +76,15 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 /* ---------- hero ---------- */
 .hero { padding: 56px 0 120px; }
-.hero__grid { display: grid; grid-template-columns: 600px minmax(0, 1fr); gap: 72px; align-items: end; }
+.hero__grid { display: grid; grid-template-columns: 760px minmax(0, 1fr); gap: 72px; align-items: end; }
 .hero__text { display: flex; flex-direction: column; gap: 28px; padding-bottom: 16px; }
-.hero__lead { font-size: 18px; line-height: 1.75; color: var(--muted); }
+/* 한 줄로 들어오도록: 넉넉한 칼럼 폭 + nowrap. 1200~1439px 구간까지 포함해 한 줄에 들어오게
+   칼럼을 넓게(760px) 잡고 폰트를 살짝 줄였습니다. 혹시라도 더 좁으면 말줄임으로 안전 처리. */
+.hero__lead { font-size: 14px; line-height: 1.7; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hero__text .btn-row { margin-top: 12px; }
-.hero__photo { height: 640px; }
+/* 텍스트 칼럼을 넓힌 만큼 사진 칼럼이 좁아져서, 고정 height 대신 비율로
+   높이를 잡아 폭이 바뀌어도 사진 비율이 어색해지지 않게 합니다. */
+.hero__photo { height: auto; aspect-ratio: 4 / 5; }
 
 /* ---------- sections ---------- */
 .section { padding: var(--sec) 0; }
@@ -98,8 +107,35 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 /* feed cards */
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
-.cards--projects { row-gap: 56px; }
-.cards--reviews { gap: 24px; }
+
+/* 시공현장: 6개(2줄) 노출, 섹션 안에서 아래로 스크롤하면 최대 18개까지 */
+.cards--projects {
+  row-gap: 56px;
+  max-height: 920px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.cards--projects::-webkit-scrollbar { width: 6px; }
+.cards--projects::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+.cards--projects .post__title { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* 고객리뷰: 3개 노출, 섹션 안에서 옆으로 자연스럽게(스냅 없이) 스크롤하면 최대 10개까지 */
+.cards--reviews {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 24px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.cards--reviews::-webkit-scrollbar { height: 6px; }
+.cards--reviews::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+.cards--reviews .review { flex: 0 0 calc((100% - 2 * 24px) / 3); min-width: 0; }
+
 .post { display: flex; flex-direction: column; gap: 16px; }
 .post__body { display: flex; flex-direction: column; gap: 8px; }
 .post__meta { font-size: 13px; color: var(--accent); font-weight: 600; }
@@ -114,9 +150,42 @@ a.post:hover .post__title, a.review:hover .post__title { text-decoration: underl
 .review__avatar { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; }
 .review__type { font-weight: 600; }
 
-/* instagram */
+/* instagram: 6개 노출, 섹션 안에서 옆으로 스크롤하면 최대 15개까지 */
 .insta-handle { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; }
-.insta-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.insta-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.insta-grid::-webkit-scrollbar { height: 6px; }
+.insta-grid::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+/* PC: 고객리뷰와 같은 방식 — 4개 노출, 자연스럽게 드래그 스크롤하면 최대 12개까지 */
+.insta-grid > * { flex: 0 0 calc((100% - 3 * 12px) / 4); min-width: 0; }
+
+/* 인스타그램 게시물처럼: 계정 헤더 + 사진 + 좋아요/댓글 아이콘 + 캡션을 카드 형태로 */
+.insta-item { display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.insta-item .photo { border-radius: 0; }
+.insta-item__head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; }
+.insta-item__avatar { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; background: linear-gradient(135deg, #f58529, #dd2a7b 45%, #8134af 75%, #515bd4); }
+.insta-item__handle { font-size: 12.5px; font-weight: 600; }
+.insta-item__actions { display: flex; align-items: center; gap: 10px; padding: 10px 12px 0; color: var(--ink); }
+.insta-item__likes { padding: 6px 12px 0; font-size: 12.5px; font-weight: 700; }
+.insta-cap {
+  display: -webkit-box;
+  padding: 4px 12px 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.insta-cap b { color: var(--ink); font-weight: 700; margin-right: 2px; }
 
 /* process */
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
@@ -142,12 +211,14 @@ a.post:hover .post__title, a.review:hover .post__title { text-decoration: underl
 
 /* ---------- tablet ---------- */
 @media (max-width: 1199px) {
-  :root { --pad: 48px; --sec: 96px; }
+  :root { --pad: 48px; --sec: 88px; }
   .hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
-  .h1 { font-size: 52px; }
-  .hero__photo { height: 520px; }
+  .h1 { font-size: 50px; }
+  .hero__photo { height: 480px; }
+  .hero__lead { font-size: 17px; white-space: normal; overflow: visible; text-overflow: clip; }
   .header__nav { gap: 28px; }
-  .insta-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cards--projects { max-height: 830px; }
+  .insta-grid > * { flex-basis: calc((100% - 2 * 12px) / 3); }
 }
 
 @media (max-width: 1023px) {
@@ -156,76 +227,119 @@ a.post:hover .post__title, a.review:hover .post__title { text-decoration: underl
   .mobile-menu { display: flex; flex-direction: column; padding: 8px var(--pad) 24px; border-top: 1px solid var(--line); background: #fff; }
   .mobile-menu a { padding: 14px 0; font-size: 17px; font-weight: 500; border-bottom: 1px solid var(--line); }
   .mobile-menu__tel { display: flex; align-items: center; gap: 8px; color: var(--accent); border-bottom: 0 !important; }
-  .hero__grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  /* 1023px부터는 대표 사진을 아예 없애고 문구만 보여줍니다 (사진 자리 비어있는 느낌 방지) */
+  .hero__grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .hero__text { padding-bottom: 0; }
-  .hero__photo { height: 460px; }
-  .h1 { font-size: 48px; }
+  .hero__photo { display: none; }
+  .h1 { font-size: 42px; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards--projects { max-height: 1500px; }
+  .cards--reviews .review { flex-basis: calc((100% - 24px) / 2); }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* ---------- mobile ---------- */
+/* ---------- mobile (PC를 그대로 줄인 게 아니라 모바일에 맞게 다시 짠 레이아웃) ---------- */
 @media (max-width: 767px) {
-  :root { --pad: 24px; --sec: 64px; }
-  html { scroll-padding-top: 64px; }
-  .header__inner { height: 64px; }
-  .logo { gap: 11px; }
-  .logo img { width: 31px; height: 36px; }
-  .logo__word { font-size: 11px; }
-  .eyebrow { font-size: 13px; }
+  :root { --pad: 20px; --sec: 60px; }
+  html { scroll-padding-top: 60px; }
+  body { font-size: 15px; }
+  .header__inner { height: 60px; }
+  .logo { gap: 10px; }
+  .logo img { width: 29px; height: 34px; }
+  .logo__word { font-size: 10.5px; }
+  .eyebrow { font-size: 12px; letter-spacing: .14em; }
 
-  .hero { padding: 0 0 48px; }
-  .hero__grid { display: flex; flex-direction: column-reverse; gap: 32px; padding: 0; }
-  .hero__photo { height: 420px; }
-  .hero__text { padding: 0 var(--pad); gap: 16px; }
-  .h1 { font-size: 34px; }
-  .hero__lead { font-size: 16px; line-height: 1.75; }
-  .hero__text .btn-row { flex-direction: column; gap: 10px; }
-  .hero__text .btn { width: 100%; }
-  .btn { height: 52px; font-size: 15px; padding: 0 22px; }
+  /* hero: 대표 사진 없이 문구만. CTA는 화면 꽉 채우지 않고 내용 크기만큼만 */
+  .hero { padding: 22px 0 44px; }
+  /* align-items:end는 데스크톱 그리드용(하단 정렬)인데, flex-direction:column에서는
+     "가로 끝(오른쪽) 정렬"로 의미가 바뀌어 왼쪽에 여백이 생겼음 — stretch로 복구 */
+  .hero__grid { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .hero__photo { display: none; }
+  .hero__text { gap: 14px; }
+  .h1 { font-size: 27px; line-height: 1.4; letter-spacing: -.01em; }
+  .hero__lead { font-size: 14.5px; line-height: 1.65; }
+  .hero__text .btn-row { gap: 10px; margin-top: 4px; width: 100%; }
+  .hero__text .btn-row .btn { flex: 1; padding: 0 12px; }
+  .hero__text .btn-row .btn--outline { font-size: 14px; }
+  .btn { height: 50px; font-size: 14.5px; padding: 0 20px; border-radius: 4px; }
 
-  .h2 { font-size: 28px; }
-  .h3-serif { font-size: 22px; }
-  .sec-head { margin-bottom: 28px; display: block; }
-  .sec-head__text { gap: 10px; }
-  .sec-head__sub { font-size: 15px; }
-  .sec-head__right { align-items: flex-start; margin-top: 12px; }
+  .h2 { font-size: 22px; letter-spacing: -.005em; }
+  .h3-serif { font-size: 19px; }
+  .sec-head { margin-bottom: 24px; display: block; }
+  .sec-head__text { gap: 8px; }
+  .sec-head__sub { font-size: 14px; line-height: 1.55; }
+  .sec-head__right { align-items: flex-start; margin-top: 10px; }
   .sec-head__right .text-link, .sec-head__right .insta-handle { display: none; }
   .show-mobile { display: flex !important; }
   .hide-mobile { display: none !important; }
-  .btn--block.show-mobile { margin-top: 32px; }
+  .btn--block.show-mobile { margin-top: 28px; height: 48px; font-size: 14.5px; }
+  .feed-note { font-size: 12px; }
 
-  .services { display: flex; flex-direction: column; gap: 48px; }
-  .service { gap: 16px; }
-  .service .photo { aspect-ratio: 4 / 3 !important; }
-  .service__list li { padding: 10px 0; font-size: 15px; }
+  .services { display: flex; flex-direction: column; gap: 40px; }
+  .service { gap: 14px; }
+  .service .photo { aspect-ratio: 16 / 10 !important; border-radius: 6px; }
+  .service__head { gap: 6px; }
+  .service__list li { padding: 12px 0; font-size: 14.5px; }
 
-  .cards, .cards--projects { display: flex; flex-direction: column; gap: 32px; }
-  .cards--reviews { gap: 14px; }
+  /* 시공현장: 모바일에는 3개만 카드로 보여주고, 나머지는 "더 보러가기" 버튼으로 블로그 유도 */
+  .cards, .cards--projects { display: flex; flex-direction: column; gap: 26px; max-height: none; overflow: visible; padding-right: 0; }
+  .cards--projects .post:nth-child(n + 4) { display: none; }
+  .cards--projects .post .photo { border-radius: 6px; }
+  .cards--projects .post__title { font-size: 16px; -webkit-line-clamp: 2; }
+  .cards--projects .post__meta { font-size: 12px; }
+
+  /* 고객리뷰: 카드 1장 + 다음 카드 살짝 보이게 (스와이프 힌트) */
+  .cards--reviews { display: flex; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 12px; }
+  .cards--reviews .review { flex-basis: 82%; }
   .post { gap: 12px; }
-  .post__meta { font-size: 12px; }
-  .post__title { font-size: 17px; }
+  .post__meta { font-size: 11.5px; }
+  .post__title { font-size: 16px; }
   .post .post__summary { display: none; }
-  .review { padding: 22px; }
-  .review .post__summary { font-size: 15px; display: -webkit-box; }
+  .review { padding: 20px; gap: 12px; border-radius: 6px; }
+  .review__quote svg { width: 22px; height: 22px; }
+  .review .post__summary { font-size: 14px; line-height: 1.6; display: -webkit-box; }
+  .review__foot { padding-top: 14px; font-size: 13px; }
+  .review__avatar { width: 38px; height: 38px; }
 
-  .insta-handle--m { margin: -8px 0 20px; font-size: 15px; }
-  .insta-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  /* 인스타그램: 고객리뷰와 같은 "카드 1장 + 다음 카드 살짝" 캐러셀로 통일 */
+  .insta-handle--m { margin: -6px 0 16px; font-size: 13.5px; }
+  .insta-grid { gap: 12px; }
+  .insta-grid > * { flex-basis: 70%; }
+  .insta-item {
+    display: flex;
+    flex-direction: column;
+    background: var(--alt);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .insta-item .photo { border-radius: 0; }
+  .insta-cap {
+    display: -webkit-box;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--muted);
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 
-  .steps { display: flex; flex-direction: column; gap: 24px; }
-  .step { flex-direction: row; gap: 16px; border-top: 0; padding-top: 0; }
-  .step__num { font-size: 26px; width: 40px; flex-shrink: 0; }
-  .step__title { font-size: 17px; }
-  .step .muted { font-size: 15px; }
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step { flex-direction: row; align-items: flex-start; gap: 16px; border-top: 1px solid var(--line); padding: 18px 0; }
+  .step:first-child { border-top: 0; padding-top: 0; }
+  .step__num { font-size: 22px; width: 36px; flex-shrink: 0; }
+  .step__title { font-size: 16px; margin-bottom: 4px; }
+  .step .muted { font-size: 14px; }
 
-  .contact { padding: 56px 0; }
-  .contact__title { font-size: 26px; margin-bottom: 14px; }
-  .contact__sub { font-size: 15px; margin-bottom: 24px; }
-  .btn-row--contact { flex-direction: column; gap: 10px; }
+  .contact { padding: 48px 0; }
+  .contact__title { font-size: 22px; margin-bottom: 12px; }
+  .contact__sub { font-size: 14px; margin-bottom: 22px; }
+  .btn-row--contact { flex-direction: column; gap: 8px; }
   .btn-row--contact .btn { width: 100%; }
 
-  .footer { padding: 40px 0; font-size: 13px; }
+  .footer { padding: 36px 0; font-size: 12.5px; }
   .footer__inner { flex-direction: column; align-items: flex-start; gap: 16px; }
   .footer__right { align-items: flex-start; }
-  .footer__links { gap: 16px; font-size: 14px; }
+  .footer__links { gap: 16px; font-size: 13px; }
 }

@@ -48,6 +48,22 @@ export function QuoteIcon({ size = 28 }: P) {
   );
 }
 
+export function HeartIcon({ size = 18 }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20.5s-7.5-4.6-10-9.3C.6 7.9 2.3 4.5 5.7 4c2-.3 3.9.6 5 2.2.9-1.4 2.8-2.5 5-2.2 3.4.5 5.1 3.9 3.7 7.2-2.5 4.7-10 9.3-10 9.3z" />
+    </svg>
+  );
+}
+
+export function CommentIcon({ size = 18 }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.6L3 20l1.1-4.6A8.5 8.5 0 1 1 21 11.5z" />
+    </svg>
+  );
+}
+
 export function CameraIcon({ size = 18 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">

@@ -25,7 +25,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      {/* suppressHydrationWarning: ColorZilla 등 브라우저 확장이 주입하는 cz-shortcut-listen 같은
+          속성 때문에 생기는 하이드레이션 경고를 무시합니다. 실제 코드 버그가 아닙니다. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

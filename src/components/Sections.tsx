@@ -1,6 +1,7 @@
 import Photo from "./Photo";
 import Logo from "./Logo";
-import { ArrowIcon, CameraIcon, ChatIcon, PhoneIcon, QuoteIcon } from "./icons";
+import DragScroll from "./DragScroll";
+import { ArrowIcon, CameraIcon, ChatIcon, CommentIcon, HeartIcon, PhoneIcon, QuoteIcon } from "./icons";
 import { blogHref, instagramHref, kakaoHref, site, telHref } from "@/config/site";
 import type { BlogPost, InstagramPost } from "@/lib/feeds";
 
@@ -110,9 +111,11 @@ export function Services() {
 }
 
 /* ---------------- Projects (네이버 블로그 시공현장) ---------------- */
+const PROJECTS_MAX = 18;
+
 export function Projects({ posts }: { posts: BlogPost[] }) {
   const empty = posts.length === 0;
-  const list: (BlogPost | null)[] = empty ? Array(6).fill(null) : posts.slice(0, 6);
+  const list: (BlogPost | null)[] = empty ? Array(6).fill(null) : posts.slice(0, PROJECTS_MAX);
   return (
     <section className="section section--alt" id="projects">
       <div className="container">
@@ -126,10 +129,10 @@ export function Projects({ posts }: { posts: BlogPost[] }) {
             </>
           }
         />
-        <div className="cards cards--projects">
+        <DragScroll axis="y" className="cards cards--projects">
           {list.map((p, i) =>
             p ? (
-              <a className="post" key={p.url} href={p.url} target="_blank" rel="noopener noreferrer">
+              <a className="post" key={p.url + i} href={p.url} {...ext(p.url)}>
                 <Photo src={p.image} alt="" label="시공현장" ratio="4 / 3" className="photo--alt" />
                 <div className="post__body">
                   <div className="post__meta">
@@ -151,9 +154,9 @@ export function Projects({ posts }: { posts: BlogPost[] }) {
               </div>
             ),
           )}
-        </div>
+        </DragScroll>
         <a className="btn btn--outline btn--block show-mobile" href={blogHref} {...ext(blogHref)}>
-          네이버 블로그에서 더 보기
+          시공현장 더 보러가기
         </a>
       </div>
     </section>
@@ -161,9 +164,11 @@ export function Projects({ posts }: { posts: BlogPost[] }) {
 }
 
 /* ---------------- Reviews (네이버 블로그 고객리뷰) ---------------- */
+const REVIEWS_MAX = 10;
+
 export function Reviews({ posts }: { posts: BlogPost[] }) {
   const empty = posts.length === 0;
-  const list: (BlogPost | null)[] = empty ? Array(3).fill(null) : posts.slice(0, 3);
+  const list: (BlogPost | null)[] = empty ? Array(3).fill(null) : posts.slice(0, REVIEWS_MAX);
   return (
     <section className="section" id="reviews">
       <div className="container">
@@ -177,7 +182,7 @@ export function Reviews({ posts }: { posts: BlogPost[] }) {
             </>
           }
         />
-        <div className="cards cards--reviews">
+        <DragScroll axis="x" className="cards cards--reviews">
           {list.map((p, i) => {
             const inner = (
               <>
@@ -196,7 +201,7 @@ export function Reviews({ posts }: { posts: BlogPost[] }) {
               </>
             );
             return p ? (
-              <a className="review" key={p.url} href={p.url} target="_blank" rel="noopener noreferrer">
+              <a className="review" key={p.url + i} href={p.url} {...ext(p.url)}>
                 {inner}
               </a>
             ) : (
@@ -205,7 +210,7 @@ export function Reviews({ posts }: { posts: BlogPost[] }) {
               </div>
             );
           })}
-        </div>
+        </DragScroll>
         <a className="btn btn--outline btn--block show-mobile" href={blogHref} {...ext(blogHref)}>
           리뷰 전체 보기
         </a>
@@ -215,8 +220,10 @@ export function Reviews({ posts }: { posts: BlogPost[] }) {
 }
 
 /* ---------------- Instagram ---------------- */
+const INSTAGRAM_MAX = 12;
+
 export function Instagram({ posts }: { posts: InstagramPost[] }) {
-  const list: (InstagramPost | null)[] = posts.length ? posts.slice(0, 6) : Array(6).fill(null);
+  const list: (InstagramPost | null)[] = posts.length ? posts.slice(0, INSTAGRAM_MAX) : Array(6).fill(null);
   const handle = site.instagramHandle ? `@${site.instagramHandle}` : "인스타그램";
   return (
     <section className="section section--alt" id="instagram">
@@ -229,26 +236,42 @@ export function Instagram({ posts }: { posts: InstagramPost[] }) {
               <div className="insta-handle">
                 <CameraIcon /> {handle}
               </div>
-              <TextLink href={instagramHref}>인스타그램 팔로우</TextLink>
+              <TextLink href={instagramHref}>인스타그램 보러가기</TextLink>
             </>
           }
         />
         <div className="insta-handle show-mobile insta-handle--m">
           <CameraIcon /> {handle}
         </div>
-        <div className="insta-grid">
+        <DragScroll axis="x" className="insta-grid">
           {list.map((p, i) =>
             p ? (
-              <a key={p.url} href={p.url} target="_blank" rel="noopener noreferrer" aria-label={p.caption || "인스타그램 게시물"}>
-                <Photo src={p.image} ratio="1 / 1" className="photo--alt" />
+              <a className="insta-item" key={p.url + i} href={p.url} {...ext(p.url)} aria-label={p.caption || "인스타그램 게시물"}>
+                <div className="insta-item__head">
+                  <span className="insta-item__avatar" aria-hidden="true" />
+                  <span className="insta-item__handle">{handle}</span>
+                </div>
+                <Photo src={p.image} ratio="1 / 1" className="photo--alt" label="인스타그램" />
+                <div className="insta-item__actions">
+                  <HeartIcon size={20} />
+                  <CommentIcon size={19} />
+                </div>
+                {typeof p.likes === "number" ? <div className="insta-item__likes">좋아요 {p.likes.toLocaleString()}개</div> : null}
+                {p.caption ? (
+                  <p className="insta-cap">
+                    <b>{handle}</b> {p.caption}
+                  </p>
+                ) : null}
               </a>
             ) : (
-              <Photo key={i} ratio="1 / 1" className="photo--alt" label="" />
+              <div className="insta-item" key={i}>
+                <Photo ratio="1 / 1" className="photo--alt" label="" />
+              </div>
             ),
           )}
-        </div>
+        </DragScroll>
         <a className="btn btn--outline btn--block show-mobile" href={instagramHref} {...ext(instagramHref)}>
-          인스타그램 팔로우
+          인스타그램 보러가기
         </a>
       </div>
     </section>
